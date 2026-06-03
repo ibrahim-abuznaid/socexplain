@@ -1,0 +1,57 @@
+name: Lateral Movement Investigation
+description: >
+  Expert playbook for RDP/SMB lateral movement, pass-the-hash, and internal
+  network pivoting. Focuses on tracing the full movement path, identifying the
+  initial foothold, and determining how far the attacker has spread.
+version: 1
+
+match:
+  alert_types:
+    - "lateral movement"
+    - "rdp"
+    - "smb"
+    - "pass-the-hash"
+    - "anomalous"
+    - "internal"
+    - "pivot"
+  severity_min: high
+
+playbook:
+  objective: >
+    Map the full lateral movement path from initial foothold to current position,
+    identify all compromised hosts, and determine if the attacker reached
+    sensitive assets like domain controllers.
+
+  key_steps:
+    - "Query auth logs for the source host/user to find all destination hosts reached via RDP or SMB"
+    - "Check threat intel on any external IPs associated with the source account"
+    - "Get user context for the moving account — a service account moving laterally is especially suspicious"
+    - "Query endpoint logs on the SOURCE host to find the initial compromise vector (what ran before the lateral move?)"
+    - "Query endpoint logs on each DESTINATION host to see what the attacker executed after landing"
+    - "Query network logs to map all connections in the movement chain (source → hop1 → hop2...)"
+    - "Query auth logs on the domain controller (CORP-DC) specifically — DC access is game-over for the domain"
+    - "Check threat intel on any process hashes found in endpoint logs on compromised hosts"
+
+  indicators_to_check:
+    - "Authentication method: Kerberos (legitimate user) vs NTLM (often pass-the-hash)"
+    - "Logon type: RemoteInteractive (RDP, interactive) vs Network (SMB, lateral) — Network logons are suspicious"
+    - "Velocity: how many hosts reached in how short a time window"
+    - "Domain controller access: any successful auth to CORP-DC or domain admin hosts is Critical"
+    - "Service account movement: service accounts should NEVER initiate interactive sessions"
+    - "Credential dumping tools on source host: lsass.exe access, Mimikatz, procdump"
+    - "New admin account creation or privilege escalation on any hop"
+    - "Network beaconing to external C2 from any host in the movement chain"
+
+  expected_mitre:
+    - "T1021.001 - Remote Services: Remote Desktop Protocol"
+    - "T1021.002 - Remote Services: SMB/Windows Admin Shares"
+    - "T1550.002 - Use Alternate Authentication Material: Pass the Hash"
+    - "T1003 - OS Credential Dumping (likely precursor)"
+    - "T1083 - File and Directory Discovery"
+    - "T1018 - Remote System Discovery"
+
+  stop_conditions:
+    - "Full movement chain mapped (every hop from initial foothold to furthest-reached host)"
+    - "Domain controller access confirmed or ruled out"
+    - "All compromised hosts checked for credential dumping and persistence mechanisms"
+    - "External C2 communication checked via threat intel on all outbound IPs"

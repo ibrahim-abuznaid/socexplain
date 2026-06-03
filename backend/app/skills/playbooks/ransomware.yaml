@@ -1,0 +1,63 @@
+name: Ransomware Deployment Investigation
+description: >
+  Expert playbook for ransomware deployment, mass file encryption, and
+  affiliate-style intrusion-then-encrypt operations. Focuses on tracing the full
+  kill chain from initial access through encryption and identifying every
+  affected host before recovery starts.
+version: 1
+
+match:
+  alert_types:
+    - "ransomware"
+    - "mass file encryption"
+    - "encryption activity"
+    - "file extension"
+    - "ransom note"
+    - "shadow copy"
+    - "vssadmin"
+    - "lockbit"
+    - "conti"
+    - "blackcat"
+  severity_min: high
+
+playbook:
+  objective: >
+    Reconstruct the full attack chain from initial access through encryption,
+    identify every host the ransomware reached, find the C2 infrastructure, and
+    determine what defensive controls were disabled before encryption started.
+
+  key_steps:
+    - "Query endpoint logs for the source host filtered by event_type=file_write — look for high-volume writes with unusual extensions (.lockbit, .locked, .conti, .crypt)"
+    - "Look for ransomware pre-encryption commands: vssadmin delete shadows, wbadmin delete catalog, bcdedit /set recoveryenabled No"
+    - "Look for defense-evasion commands: Set-MpPreference -DisableRealtimeMonitoring, taskkill on EDR processes, sc stop on antivirus services"
+    - "Query auth logs for the target user — anomalous logon times (especially nights/weekends) and successful logons to file servers indicate the encryption-spread path"
+    - "Query network logs for the source host to find C2 callbacks — look for periodic beaconing patterns and external destinations"
+    - "Check threat intel on every external IP and on the ransomware binary's hash (if visible in file_write events)"
+    - "Trace the initial access vector: walk back from the loader binary to its parent process — Office docs → PowerShell → loader is the most common chain"
+    - "Get user context for the involved user — broad write access amplifies blast radius significantly"
+
+  indicators_to_check:
+    - "High-volume file_write events to a single file extension within a short window (mass encryption pattern)"
+    - "Shadow copy deletion: vssadmin delete shadows /all /quiet — the universal ransomware pre-encryption step"
+    - "Defender disable commands or EDR tampering shortly before encryption begins"
+    - "PowerShell with -enc / -EncodedCommand / -nop / -w hidden flags spawning from Office processes (initial loader)"
+    - "Authentication to file servers from a single user account in rapid succession (encryption spreading via SMB)"
+    - "Periodic outbound HTTPS beacons (~5-15 min interval, similar bytes) before the encryption activity — C2 dwell time"
+    - "Off-hours activity: encryption is typically deployed nights or weekends to maximise dwell before discovery"
+    - "Ransom note files appearing on every share or desktop (commonly !_RESTORE_FILES_!.txt, README.txt, decrypt_info.html)"
+
+  expected_mitre:
+    - "T1486 - Data Encrypted for Impact"
+    - "T1490 - Inhibit System Recovery (shadow copy / recovery wipe)"
+    - "T1562.001 - Impair Defenses: Disable or Modify Tools"
+    - "T1059.001 - Command and Scripting Interpreter: PowerShell"
+    - "T1021.002 - Remote Services: SMB/Windows Admin Shares (lateral spread to file servers)"
+    - "T1566.001 - Phishing: Spearphishing Attachment (typical initial access)"
+    - "T1071.001 - Application Layer Protocol: Web Protocols (C2)"
+
+  stop_conditions:
+    - "Initial access vector traced back to a specific document/email/process"
+    - "Every file server or share that received write activity from the compromised account has been identified"
+    - "C2 infrastructure identified and threat intel checked on all external IPs/domains"
+    - "Defense-evasion commands enumerated (which controls were disabled, when)"
+    - "Ransomware binary hash identified and looked up in threat intel"

@@ -1,0 +1,58 @@
+name: Kerberoasting / Active Directory Credential Attack
+description: >
+  Expert playbook for Kerberos service ticket abuse, SPN enumeration, DCSync, and
+  Golden Ticket attacks. Focuses on identifying which service accounts were
+  roasted, which were cracked, and whether the attacker escalated to domain
+  controller replication rights.
+version: 1
+
+match:
+  alert_types:
+    - "kerberos"
+    - "kerberoasting"
+    - "tgs"
+    - "service ticket"
+    - "spn"
+    - "dcsync"
+    - "golden ticket"
+    - "active directory"
+    - "ad attack"
+  severity_min: high
+
+playbook:
+  objective: >
+    Determine which service accounts had tickets requested, whether the attacker
+    cracked any hashes offline, whether DCSync replication occurred, and assess
+    whether the krbtgt account hash was exposed (Golden Ticket risk).
+
+  key_steps:
+    - "Query auth logs for the target user filtered by event_type — look for kerberos_tgs_request and dcsync_replication_request events"
+    - "Count the distinct SPNs requested in a short time window — 5+ TGS requests within seconds is the kerberoasting signature"
+    - "Check RC4-HMAC encryption type on TGS requests — attackers force RC4 because AES tickets cannot be cracked offline"
+    - "Get user context for the requesting user — Tier 1 help desk or non-IT accounts have no business enumerating SPNs"
+    - "Query endpoint logs for the requesting user — look for Rubeus.exe, Invoke-Kerberoast, setspn -Q, hashcat, john"
+    - "If service account logons appear AFTER the TGS bursts, treat those service accounts as compromised — query their post-auth activity"
+    - "Look for DCSync events or mimikatz lsadump::dcsync command lines — this means the attacker pulled the krbtgt hash and can forge tickets indefinitely"
+    - "Query network logs to any external IP from the compromised host and check threat intel on those IPs"
+
+  indicators_to_check:
+    - "Burst of 5+ TGS requests with RC4-HMAC encryption within 30 seconds — the classic kerberoasting fingerprint"
+    - "SPN enumeration via setspn -Q, GetUserSPNs.ps1, or LDAP queries for servicePrincipalName attribute"
+    - "Rubeus.exe, Mimikatz, or Invoke-Kerberoast.ps1 on the source workstation"
+    - "Service account logons originating from a user workstation (service accounts should only log in from their target servers)"
+    - "DCSync replication request (event 4662 with directory replication GUIDs) from a non-domain-controller host"
+    - "Service account password last-set date >6 months ago (weak service account passwords are the precondition for kerberoasting success)"
+    - "Outbound external connection from the source workstation after credential extraction (credential staging)"
+
+  expected_mitre:
+    - "T1558.003 - Steal or Forge Kerberos Tickets: Kerberoasting"
+    - "T1003.006 - OS Credential Dumping: DCSync"
+    - "T1078.002 - Valid Accounts: Domain Accounts"
+    - "T1087.002 - Account Discovery: Domain Account"
+    - "T1558.001 - Golden Ticket (if krbtgt hash was extracted via DCSync)"
+
+  stop_conditions:
+    - "Every service account that had a TGS ticket requested has been identified"
+    - "Threat intel checked on the source workstation IP and any external IPs in network logs"
+    - "DCSync activity confirmed or ruled out (krbtgt hash exposure is the worst-case outcome)"
+    - "Endpoint logs reviewed for Rubeus, Mimikatz, or PowerShell-based kerberoasting tools"

@@ -1,0 +1,58 @@
+name: Data Exfiltration Investigation
+description: >
+  Expert playbook for large data transfers, suspected data theft, and exfiltration
+  over network channels. Focuses on identifying what data was transferred, to where,
+  by whom, and whether it was authorised.
+version: 1
+
+match:
+  alert_types:
+    - "data transfer"
+    - "exfiltration"
+    - "large transfer"
+    - "upload"
+    - "data theft"
+    - "outbound"
+    - "egress"
+  severity_min: high
+
+playbook:
+  objective: >
+    Determine what data was exfiltrated, to which external destination, identify
+    the compromised account or process responsible, and establish the full timeline
+    from initial access to exfiltration.
+
+  key_steps:
+    - "Query network logs for the source host to quantify all outbound transfers (volume, destination IPs, ports)"
+    - "Check threat intel on every external destination IP found — known exfil infrastructure is often flagged"
+    - "Get user context for the account associated with the transfer — is this person authorized for large transfers?"
+    - "Query auth logs for the source user to find how they authenticated and if the account was compromised prior"
+    - "Query endpoint logs on the source host to find what process initiated the transfer (curl, certutil, rclone, etc.)"
+    - "Check threat intel on any process hashes involved in the transfer"
+    - "Query endpoint logs for file access and staging activity (large ZIP/RAR creation, sensitive directory access)"
+    - "Query network logs over a wider time window to detect staging transfers vs the final large exfil"
+
+  indicators_to_check:
+    - "Transfer volume: anything over 100MB to an external IP warrants investigation"
+    - "Destination port: HTTPS/443 hides exfil; DNS (53), ICMP tunneling are also common"
+    - "Process: legitimate users use browsers; exfil often uses curl, certutil, PowerShell, rclone, or custom tools"
+    - "Time: transfers at 2-4 AM local time are highly suspicious"
+    - "Destination IP reputation: newly registered domains, cloud storage abuse, known C2 infrastructure"
+    - "Account anomaly: does the user's role justify access to the data being staged?"
+    - "Data staging: look for archive creation (7z, zip, rar) in temp or user directories just before the transfer"
+    - "Persistence: check if the attacker left a backdoor to return for more data later"
+
+  expected_mitre:
+    - "T1048 - Exfiltration Over Alternative Protocol"
+    - "T1567 - Exfiltration Over Web Service"
+    - "T1560 - Archive Collected Data"
+    - "T1005 - Data from Local System"
+    - "T1074 - Data Staged"
+    - "T1078 - Valid Accounts (likely precursor)"
+
+  stop_conditions:
+    - "All destination IPs checked against threat intel"
+    - "Exfiltrating process identified and hash checked against threat intel"
+    - "Account compromise timeline established (how attacker gained access)"
+    - "Data staging activity confirmed or ruled out"
+    - "Total estimated data volume quantified"

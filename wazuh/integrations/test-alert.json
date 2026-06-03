@@ -1,0 +1,37 @@
+{
+  "id": "1711234567.99999",
+  "timestamp": "2025-03-15T02:17:43.123+0000",
+  "rule": {
+    "level": 12,
+    "description": "Multiple authentication failures",
+    "id": "5551",
+    "mitre": {
+      "id": ["T1110", "T1110.003"],
+      "tactic": ["Credential Access"],
+      "technique": ["Brute Force", "Password Spraying"]
+    },
+    "groups": ["authentication_failed", "sshd", "brute_force"]
+  },
+  "agent": {
+    "id": "001",
+    "name": "CORP-DC01",
+    "ip": "10.10.0.5"
+  },
+  "manager": {
+    "name": "wazuh.manager"
+  },
+  "cluster": {
+    "name": "wazuh",
+    "node": "master-node"
+  },
+  "data": {
+    "srcip": "185.220.101.47",
+    "srcuser": "j.morrison",
+    "dstuser": "Administrator"
+  },
+  "location": "/var/log/auth.log",
+  "decoder": {
+    "name": "sshd"
+  },
+  "full_log": "Mar 15 02:17:43 CORP-DC01 sshd[1234]: Failed password for j.morrison from 185.220.101.47 port 22 ssh2"
+}

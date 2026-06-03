@@ -1,0 +1,10 @@
+{
+  "id": "sentinel-7f4a91c2-paste-demo",
+  "type": "Suspicious VSSAdmin Activity — Shadow Copy Deletion Detected",
+  "severity": "critical",
+  "source_ip": "10.10.4.23",
+  "target_user": "p.alvarez",
+  "target_host": "CORP-WS-023",
+  "timestamp": "2025-04-12T02:13:01Z",
+  "scenario_id": "07_ransomware"
+}

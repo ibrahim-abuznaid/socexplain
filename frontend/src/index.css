@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme tokens ─────────────────────────────────────────────────────── */
+/* Values are space-separated RGB triplets so Tailwind can apply opacity
+   modifiers via the `<alpha-value>` placeholder defined in tailwind.config.js. */
+:root {
+  /* Dark theme (default) */
+  --soc-bg: 13 17 23;          /* #0d1117 */
+  --soc-surface: 22 27 34;     /* #161b22 */
+  --soc-border: 33 38 45;      /* #21262d */
+  --soc-muted: 139 148 158;    /* #8b949e */
+  --soc-text: 230 237 243;     /* #e6edf3 */
+  --soc-accent: 56 139 253;    /* #388bfd */
+  --soc-critical: 248 81 73;   /* #f85149 */
+  --soc-high: 210 153 34;      /* #d29922 */
+  --soc-medium: 56 139 253;    /* #388bfd */
+  --soc-low: 63 185 80;        /* #3fb950 */
+
+  --scrollbar-track: 13 17 23;
+  --scrollbar-thumb: 48 54 61;
+
+  color-scheme: dark;
+}
+
+:root.light {
+  /* Light theme */
+  --soc-bg: 248 250 252;       /* slate-50  #f8fafc */
+  --soc-surface: 255 255 255;  /* white     #ffffff */
+  --soc-border: 226 232 240;   /* slate-200 #e2e8f0 */
+  --soc-muted: 100 116 139;    /* slate-500 #64748b */
+  --soc-text: 15 23 42;        /* slate-900 #0f172a */
+  --soc-accent: 37 99 235;     /* blue-600  #2563eb */
+  --soc-critical: 220 38 38;   /* red-600   #dc2626 */
+  --soc-high: 217 119 6;       /* amber-600 #d97706 */
+  --soc-medium: 37 99 235;     /* blue-600  #2563eb */
+  --soc-low: 22 163 74;        /* green-600 #16a34a */
+
+  --scrollbar-track: 241 245 249;
+  --scrollbar-thumb: 203 213 225;
+
+  color-scheme: light;
+}
+
+@layer base {
+  html, body, #root {
+    @apply h-full bg-soc-bg text-soc-text;
+    font-family: 'Inter', sans-serif;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--scrollbar-thumb)) rgb(var(--scrollbar-track));
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: rgb(var(--scrollbar-track));
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--scrollbar-thumb));
+    border-radius: 3px;
+  }
+}
+
+@layer utilities {
+  .soc-card { @apply rounded-xl border border-soc-border bg-soc-surface shadow-sm; }
+  .soc-card-muted { @apply rounded-xl border border-soc-border/80 bg-soc-surface/60 shadow-sm; }
+  .soc-input { @apply rounded-lg border border-soc-border bg-soc-bg px-3 py-2 text-soc-text focus:outline-none focus:border-soc-accent focus:ring-2 focus:ring-soc-accent/15; }
+  .severity-critical { @apply bg-soc-critical/15 text-soc-critical border border-soc-critical/30; }
+  .severity-high { @apply bg-soc-high/15 text-soc-high border border-soc-high/30; }
+  .severity-medium { @apply bg-soc-medium/15 text-soc-medium border border-soc-medium/30; }
+  .severity-low { @apply bg-soc-low/15 text-soc-low border border-soc-low/30; }
+
+  .thought-reasoning { @apply border-l-2 border-soc-accent/50 bg-soc-accent/5; }
+  .thought-tool_call { @apply border-l-2 border-soc-high/50 bg-soc-high/5; }
+  .thought-observation { @apply border-l-2 border-soc-low/50 bg-soc-low/5; }
+  .thought-complete { @apply border-l-2 border-purple-500/50 bg-purple-500/5; }
+  .thought-progress { @apply border-l-2 border-soc-muted/30 bg-transparent; }
+}
+
+/* Blinking cursor for streaming effect */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.cursor-blink::after {
+  content: '▋';
+  display: inline-block;
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+  opacity: 0.7;
+}
+
+/* Fade-in for new thought steps */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-slide-in {
+  animation: fadeSlideIn 0.25s ease-out forwards;
+}
+
+/* ── New live-alert attention cues ──────────────────────────────────────── */
+/* One-time slide-down + colour flash when a fresh alert lands at the top */
+@keyframes socAlertIn {
+  0%   { opacity: 0; transform: translateY(-10px); background-color: rgb(var(--soc-accent) / 0.30); }
+  60%  { opacity: 1; transform: translateY(0);     background-color: rgb(var(--soc-accent) / 0.22); }
+  100% { background-color: rgb(var(--soc-accent) / 0.06); }
+}
+.soc-alert-in { animation: socAlertIn 1.3s ease-out; }
+
+/* Gentle looping glow so an un-acknowledged new alert keeps drawing the eye */
+@keyframes socAlertGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--soc-accent) / 0); }
+  50%      { box-shadow: 0 0 16px 1px rgb(var(--soc-accent) / 0.40); }
+}
+.soc-alert-glow { animation: socAlertGlow 1.8s ease-in-out infinite; }

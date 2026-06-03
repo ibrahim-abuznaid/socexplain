@@ -1,0 +1,59 @@
+name: Privilege Escalation Investigation
+description: >
+  Expert playbook for privilege escalation via scheduled tasks, UAC bypass,
+  token manipulation, and abuse of elevated permissions. Focuses on identifying
+  how escalation was achieved and what the attacker did with elevated access.
+version: 1
+
+match:
+  alert_types:
+    - "privilege escalation"
+    - "scheduled task"
+    - "uac bypass"
+    - "token"
+    - "elevation"
+    - "admin"
+    - "non-admin"
+    - "created by"
+  severity_min: medium
+
+playbook:
+  objective: >
+    Determine how privilege escalation was achieved, confirm whether the attacker
+    gained administrative or SYSTEM-level access, and identify all actions taken
+    with elevated privileges.
+
+  key_steps:
+    - "Query endpoint logs for the target user on the target host filtered to process_creation to see what spawned the escalation"
+    - "Query endpoint logs filtered to registry_change — privilege escalation often involves registry modifications for persistence"
+    - "Get user context for the target user — a standard user creating scheduled tasks is a clear anomaly"
+    - "Query auth logs for the target user to see if escalation was preceded by lateral movement or unusual login"
+    - "Query endpoint logs on the host for SYSTEM-level processes spawned AFTER the suspicious task/event"
+    - "Check threat intel on any file hashes from suspicious processes found in endpoint logs"
+    - "Query network logs from the host after the escalation event to detect C2 beaconing from elevated context"
+    - "Query endpoint logs for file_write events — elevated access is often used immediately to write persistence payloads"
+
+  indicators_to_check:
+    - "Task creator vs task action: non-admin user creating a task that runs as SYSTEM is a critical signal"
+    - "Scheduled task binary: legitimate tasks use system paths; malicious tasks point to temp/user directories"
+    - "Parent process chain: legitimate escalation via proper channels vs unusual parent (e.g. Word spawning cmd.exe)"
+    - "UAC bypass indicators: fodhelper.exe, eventvwr.exe, sdclt.exe used as vectors"
+    - "Token impersonation: SeImpersonatePrivilege abuse (Potato attacks)"
+    - "Time between escalation and next action: immediate C2 checkin or tool execution confirms active attacker"
+    - "New user creation or group membership changes after escalation"
+    - "Antivirus/EDR tampering: defenders disabled via elevated access"
+
+  expected_mitre:
+    - "T1053.005 - Scheduled Task/Job: Scheduled Task"
+    - "T1548.002 - Abuse Elevation Control Mechanism: Bypass User Account Control"
+    - "T1134 - Access Token Manipulation"
+    - "T1543.003 - Create or Modify System Process: Windows Service"
+    - "T1112 - Modify Registry"
+    - "T1562.001 - Impair Defenses: Disable or Modify Tools"
+
+  stop_conditions:
+    - "Escalation vector fully identified (which technique, which binary)"
+    - "All process hashes from suspicious activity checked against threat intel"
+    - "Post-escalation activity mapped (what did the attacker do with elevated access?)"
+    - "Persistence mechanisms identified (services, registry run keys, scheduled tasks)"
+    - "Lateral movement from the host checked in network logs"

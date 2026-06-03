@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""
+Wazuh custom integrator — SocExplain webhook.
+This file is the entry point called by Wazuh integratord.
+It delegates to custom-socexplain.py in the same directory.
+
+Usage: Wazuh calls this as:
+  /var/ossec/integrations/custom-socexplain <alert_file> <api_key> <level>
+
+Install:
+  docker cp wazuh/integrations/custom-socexplain \
+    wazuh-manager:/var/ossec/integrations/
+  docker cp wazuh/integrations/custom-socexplain.py \
+    wazuh-manager:/var/ossec/integrations/
+  docker exec wazuh-manager chown ossec:ossec \
+    /var/ossec/integrations/custom-socexplain \
+    /var/ossec/integrations/custom-socexplain.py
+  docker exec wazuh-manager chmod 750 \
+    /var/ossec/integrations/custom-socexplain \
+    /var/ossec/integrations/custom-socexplain.py
+  docker exec wazuh-manager /var/ossec/bin/ossec-control restart
+"""
+import os
+import sys
+
+# Run the actual implementation from the same directory
+script_dir = os.path.dirname(os.path.abspath(__file__))
+impl = os.path.join(script_dir, "custom-socexplain.py")
+
+# exec the file so argv is preserved
+with open(impl) as f:
+    code = compile(f.read(), impl, "exec")
+
+exec(code, {"__name__": "__main__", "__file__": impl})

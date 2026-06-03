@@ -1,0 +1,46 @@
+# This is the internal user database
+# The hash value is a bcrypt hash and can be generated with
+# bin/opensearch-security/hash.sh (password: SecretPassword)
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+admin:
+  hash: "$2y$12$K/SpwjtB.wOHJ/Nc6GVpDOzfd10Ndsf7fAL8MUlmCLeBsqriDHjEK"
+  reserved: true
+  backend_roles:
+    - "admin"
+  description: "Admin user"
+
+kibanaserver:
+  hash: "$2a$12$4AcgAt3xwOWadA5s5blL6ev39OXDNhmOesEoo33eZtrX/X0uf/Use"
+  reserved: true
+  description: "Kibanaserver user"
+
+kibanaro:
+  hash: "$2a$12$JJSXNfTowz7Uu5ttXfeYpeYE0arACvcwleFXfGCJzNYOXAjB80iG2"
+  reserved: false
+  backend_roles:
+    - "kibanauser"
+  description: "Demo kibanaro user"
+
+logstash:
+  hash: "$2a$12$u1ShR4l4uszLLB72ArAl9ufFJxkikvb2MoTKJ8/iy7G8/YggCiN5a"
+  reserved: false
+  backend_roles:
+    - "logstash"
+  description: "Demo logstash user"
+
+readall:
+  hash: "$2a$12$ae4ycwzwvLtZxwZ82RmiEunBbIPiAmGZduBAjKN0TXdwQFtCwARz2"
+  reserved: false
+  backend_roles:
+    - "readall"
+  description: "Demo readall user"
+
+snapshotrestore:
+  hash: "$2y$12$DpwmetHKwgYnorbgdvORCenv4NAK8cPUg8AI6pxLCuWf/ALc0.v7W"
+  reserved: false
+  backend_roles:
+    - "snapshotrestore"
+  description: "Demo snapshotrestore user"

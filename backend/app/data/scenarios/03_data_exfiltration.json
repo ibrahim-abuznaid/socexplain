@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "id": "03_data_exfiltration",
+    "name": "Data Exfiltration via C2 Channel",
+    "description": "A user account transfers an unusually large volume of data to an external IP associated with known C2 infrastructure over an extended period.",
+    "mitre_techniques": ["T1041", "T1048", "T1071.001"],
+    "severity": "high"
+  },
+  "alert": {
+    "id": "alert-003",
+    "type": "Large Data Transfer to External IP",
+    "severity": "high",
+    "source_ip": "10.10.5.77",
+    "target_user": "r.chen",
+    "target_host": "CORP-WS-077",
+    "timestamp": "2025-03-20T16:45:00Z",
+    "scenario_id": "03_data_exfiltration"
+  },
+  "auth_logs": [
+    {"timestamp": "2025-03-20T08:02:11Z", "source_ip": "10.10.5.77", "username": "r.chen", "target_host": "CORP-WS-077", "event_type": "success", "failure_reason": null, "logon_type": "Interactive"},
+    {"timestamp": "2025-03-20T08:05:33Z", "source_ip": "10.10.5.77", "username": "r.chen", "target_host": "CORP-FILE01", "event_type": "success", "failure_reason": null, "logon_type": "Network"},
+    {"timestamp": "2025-03-20T08:06:01Z", "source_ip": "10.10.5.77", "username": "r.chen", "target_host": "CORP-SHARE02", "event_type": "success", "failure_reason": null, "logon_type": "Network"},
+    {"timestamp": "2025-03-20T08:07:45Z", "source_ip": "10.10.5.77", "username": "r.chen", "target_host": "CORP-HR-SHARE", "event_type": "success", "failure_reason": null, "logon_type": "Network"}
+  ],
+  "network_logs": [
+    {"timestamp": "2025-03-20T08:05:00Z", "source_ip": "10.10.5.77", "dest_ip": "10.10.3.15", "dest_port": 445, "protocol": "TCP", "bytes_sent": 52400, "bytes_received": 4812000000, "connection_count": 1, "duration_seconds": 420},
+    {"timestamp": "2025-03-20T09:00:00Z", "source_ip": "10.10.5.77", "dest_ip": "91.108.56.122", "dest_port": 443, "protocol": "TCP", "bytes_sent": 524288000, "bytes_received": 12800, "connection_count": 1, "duration_seconds": 1800},
+    {"timestamp": "2025-03-20T10:00:00Z", "source_ip": "10.10.5.77", "dest_ip": "91.108.56.122", "dest_port": 443, "protocol": "TCP", "bytes_sent": 786432000, "bytes_received": 9600, "connection_count": 1, "duration_seconds": 2400},
+    {"timestamp": "2025-03-20T11:30:00Z", "source_ip": "10.10.5.77", "dest_ip": "91.108.56.122", "dest_port": 443, "protocol": "TCP", "bytes_sent": 1048576000, "bytes_received": 14200, "connection_count": 1, "duration_seconds": 3200},
+    {"timestamp": "2025-03-20T14:00:00Z", "source_ip": "10.10.5.77", "dest_ip": "91.108.56.122", "dest_port": 443, "protocol": "TCP", "bytes_sent": 629145600, "bytes_received": 8100, "connection_count": 1, "duration_seconds": 2100},
+    {"timestamp": "2025-03-20T16:00:00Z", "source_ip": "10.10.5.77", "dest_ip": "91.108.56.122", "dest_port": 443, "protocol": "TCP", "bytes_sent": 419430400, "bytes_received": 7200, "connection_count": 1, "duration_seconds": 1600},
+    {"timestamp": "2025-03-20T08:30:00Z", "source_ip": "10.10.5.77", "dest_ip": "91.108.56.122", "dest_port": 443, "protocol": "TCP", "bytes_sent": 2048, "bytes_received": 1024, "connection_count": 48, "duration_seconds": 86400}
+  ],
+  "endpoint_logs": [
+    {"timestamp": "2025-03-20T08:05:30Z", "hostname": "CORP-WS-077", "username": "r.chen", "event_type": "process_creation", "process_name": "robocopy.exe", "parent_process": "cmd.exe", "command_line": "robocopy \\\\CORP-FILE01\\Finance C:\\Users\\r.chen\\AppData\\Local\\Temp\\work /E /MIR", "pid": 5501, "parent_pid": 5488},
+    {"timestamp": "2025-03-20T08:05:30Z", "hostname": "CORP-WS-077", "username": "r.chen", "event_type": "process_creation", "process_name": "robocopy.exe", "parent_process": "cmd.exe", "command_line": "robocopy \\\\CORP-SHARE02\\Contracts C:\\Users\\r.chen\\AppData\\Local\\Temp\\work /E /MIR", "pid": 5502, "parent_pid": 5488},
+    {"timestamp": "2025-03-20T08:05:30Z", "hostname": "CORP-WS-077", "username": "r.chen", "event_type": "process_creation", "process_name": "robocopy.exe", "parent_process": "cmd.exe", "command_line": "robocopy \\\\CORP-HR-SHARE\\Records C:\\Users\\r.chen\\AppData\\Local\\Temp\\work /E /MIR", "pid": 5503, "parent_pid": 5488},
+    {"timestamp": "2025-03-20T08:58:00Z", "hostname": "CORP-WS-077", "username": "r.chen", "event_type": "process_creation", "process_name": "rclone.exe", "parent_process": "explorer.exe", "command_line": "rclone copy C:\\Users\\r.chen\\AppData\\Local\\Temp\\work remote:uploads --transfers 8", "pid": 5620, "parent_pid": 1024},
+    {"timestamp": "2025-03-20T08:58:00Z", "hostname": "CORP-WS-077", "username": "r.chen", "event_type": "file_write", "process_name": "rclone.exe", "file_path": "C:\\Users\\r.chen\\AppData\\Roaming\\rclone\\rclone.conf", "pid": 5620, "parent_pid": 1024}
+  ],
+  "users": {
+    "r.chen": {
+      "username": "r.chen",
+      "full_name": "Rachel Chen",
+      "department": "Finance",
+      "role": "Financial Analyst",
+      "typical_hours": "09:00-17:30 Mon-Fri",
+      "normal_locations": ["10.10.5.77", "10.10.5.78"],
+      "admin_privileges": false,
+      "domain_admin": false,
+      "recent_access_changes": "Access to HR-SHARE granted 2025-03-15 (ticket INC-88821, approved by HR Director)",
+      "mfa_enrolled": true,
+      "last_password_change": "2025-02-01T10:00:00Z",
+      "notes": "Submitted resignation 2025-03-12. Final day 2025-03-31."
+    }
+  }
+}
